@@ -1,0 +1,1058 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>💌</title>
+  <meta name="theme-color" content="#120616" />
+  <style>
+    :root{
+      --bg0:#120616;
+      --bg1:#2a0a24;
+      --stroke: rgba(255, 220, 240, .22);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.68);
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-rounded, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      background: radial-gradient(1200px 900px at 20% 10%, rgba(255,120,200,.20), transparent 60%),
+                  radial-gradient(1000px 800px at 80% 70%, rgba(255,180,230,.18), transparent 60%),
+                  linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x:hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Lava lamp background */
+    .lava { position:fixed; inset:-20vmax; filter: blur(22px) saturate(1.25) contrast(1.05);
+      opacity:.95; transform: translateZ(0); pointer-events:none; z-index:0; }
+    .blob{ position:absolute; width:42vmin; height:42vmin; border-radius:50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,220,245,.95), rgba(255,90,180,.35) 55%, rgba(120,0,90,.10) 75%, transparent 80%);
+      mix-blend-mode: screen; animation: floaty 18s ease-in-out infinite; }
+    .blob:nth-child(2){ width:50vmin; height:50vmin;
+      background: radial-gradient(circle at 35% 30%, rgba(255,190,230,.9), rgba(255,120,210,.35) 55%, rgba(80,0,60,.10) 75%, transparent 80%);
+      animation-duration: 22s; animation-delay: -6s; }
+    .blob:nth-child(3){ width:36vmin; height:36vmin;
+      background: radial-gradient(circle at 30% 30%, rgba(255,240,250,.92), rgba(255,140,220,.30) 55%, rgba(120,20,90,.10) 75%, transparent 80%);
+      animation-duration: 20s; animation-delay: -10s; }
+    .blob:nth-child(4){ width:58vmin; height:58vmin;
+      background: radial-gradient(circle at 30% 30%, rgba(255,170,220,.85), rgba(255,70,170,.28) 55%, rgba(70,0,50,.12) 75%, transparent 80%);
+      animation-duration: 26s; animation-delay: -14s; }
+    @keyframes floaty{
+      0%{transform: translate(5vmin, 6vmin) scale(1.02);}
+      25%{transform: translate(52vmin, 18vmin) scale(.98);}
+      50%{transform: translate(38vmin, 50vmin) scale(1.05);}
+      75%{transform: translate(8vmin, 42vmin) scale(.97);}
+      100%{transform: translate(5vmin, 6vmin) scale(1.02);}
+    }
+
+    /* grain */
+    .grain{ position:fixed; inset:0; pointer-events:none; opacity:.16; z-index:1;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+      background-size:220px 220px; mix-blend-mode: overlay; }
+
+    .wrap{
+      min-height:100%;
+      display:flex; align-items:center; justify-content:center;
+      padding: clamp(16px, 4vw, 28px);
+      padding-top: calc(clamp(16px, 4vw, 28px) + env(safe-area-inset-top));
+      padding-bottom: calc(clamp(16px, 4vw, 28px) + env(safe-area-inset-bottom));
+      position:relative; z-index:2;
+    }
+
+    /* ===== Flip Scene (fixed) ===== */
+    .scene{
+      width:min(760px, 92vw);
+      perspective: 1200px;
+    }
+    .flip{
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 900ms cubic-bezier(.2,.8,.2,1);
+      /* высоту выставляем JS-ом, чтобы ничего не съезжало */
+      width:100%;
+    }
+    .flip.flipped{ transform: rotateY(180deg); }
+
+    /* обе стороны лежат друг на друге */
+    .face{
+      position:absolute;
+      inset:0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .back{ transform: rotateY(180deg); }
+
+    /* Card */
+    .card{
+      border-radius: 26px;
+      background: linear-gradient(135deg, rgba(255,255,255,.18), rgba(255,255,255,.06));
+      border: 1px solid var(--stroke);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      overflow:hidden;
+      position:relative;
+    }
+    .card::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(600px 380px at 20% 10%, rgba(255,160,210,.22), transparent 55%),
+        radial-gradient(520px 420px at 80% 70%, rgba(255,220,245,.18), transparent 60%);
+      pointer-events:none;
+    }
+    .top{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding: 16px 18px 10px 18px; position:relative;
+    }
+    .badge{display:inline-flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.2px; user-select:none}
+    .dot{width:10px;height:10px;border-radius:50%; background: rgba(255,170,220,.95); box-shadow: 0 0 22px rgba(255,140,200,.55);}
+    .status{
+      font-size:12px; color: rgba(255,255,255,.72);
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.14);
+      padding: 6px 10px; border-radius: 999px; user-select:none;
+    }
+
+    .paper{
+      margin: 0 14px 12px 14px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(15,8,20,.20), rgba(0,0,0,.14));
+      border: 1px solid rgba(255,255,255,.12);
+      padding: 16px;
+      overflow:hidden;
+      position:relative;
+    }
+    .letter{white-space: pre-wrap; font-size: 16px; line-height: 1.6}
+    .fade{opacity:0; transform: translateY(8px); transition: opacity .7s ease, transform .7s ease}
+    .fade.show{opacity:1; transform: translateY(0)}
+    .divider{height:1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent); margin: 12px 0; opacity:.9}
+
+    .panel{
+      margin-top: 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.10);
+      padding: 12px;
+      display:none;
+    }
+    .panel .t{white-space: pre-wrap; font-size:14px; line-height:1.55; color: rgba(255,255,255,.86)}
+    .panel .meta{margin-top:8px; font-size:12px; color: var(--muted)}
+
+    .actions{display:flex; flex-direction:column; gap:10px; padding: 0 18px 18px 18px}
+    .row{display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between}
+    .mini{
+      font-size: 12px; opacity:.88; padding: 8px 10px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.10);
+    }
+    .small{font-size:13px; color: var(--muted); line-height:1.45}
+
+    .progress{
+      height: 10px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.12);
+      overflow:hidden;
+    }
+    .bar{
+      height:100%; width:0%;
+      background: linear-gradient(90deg, rgba(255,140,200,.0), rgba(255,160,220,.65), rgba(255,220,245,.65));
+      transition: width .4s ease;
+      filter: saturate(1.2);
+    }
+
+    .tasks{display:none; gap:10px; flex-wrap:wrap}
+    .chip{
+      border-radius: 999px;
+      padding: 10px 12px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: radial-gradient(120px 70px at 30% 20%, rgba(255,255,255,.20), transparent 65%),
+                  linear-gradient(135deg, rgba(255,140,200,.22), rgba(255,255,255,.06));
+      box-shadow: 0 12px 28px rgba(0,0,0,.22);
+      cursor:pointer;
+      user-select:none;
+      display:inline-flex; align-items:center; gap:8px;
+      transition: transform .12s ease, opacity .2s ease;
+      font-weight:700;
+    }
+    .chip:active{ transform: translateY(1px) scale(.99); }
+    .chip.done{ opacity:.55; cursor:default; }
+    .chip .k{opacity:.9; font-weight:800}
+
+    .btn{
+      appearance:none;
+      border: 1px solid rgba(255,255,255,.18);
+      background: linear-gradient(135deg, rgba(255,140,200,.30), rgba(255,255,255,.10));
+      color: rgba(255,255,255,.94);
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-weight: 800;
+      cursor:pointer;
+      text-decoration:none;
+      user-select:none;
+      box-shadow: 0 10px 30px rgba(0,0,0,.22);
+      transition: transform .1s ease, filter .2s ease, opacity .2s ease;
+      display:inline-flex; align-items:center; gap:10px; white-space:nowrap;
+    }
+    .btn:active{ transform: translateY(1px); }
+    .btn[aria-disabled="true"]{ opacity:.55; pointer-events:none; }
+
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      background: rgba(0,0,0,.35);
+      border: 1px solid rgba(255,255,255,.14);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 13px;
+      color: rgba(255,255,255,.9);
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .25s ease, transform .25s ease;
+      z-index: 9;
+      max-width: 92vw;
+      text-align:center;
+    }
+    .toast.show{ opacity:1; transform: translateX(-50%) translateY(-6px); }
+    .toast.error{ 
+      background: rgba(180,0,60,.35);
+      border-color: rgba(255,120,160,.24);
+    }
+
+    /* ===== Pass / QR styling ===== */
+    .pass{
+      margin: 0 14px 14px 14px;
+      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: radial-gradient(600px 320px at 20% 0%, rgba(255,140,200,.18), transparent 55%),
+                  radial-gradient(520px 420px at 80% 100%, rgba(255,220,245,.14), transparent 60%),
+                  rgba(0,0,0,.14);
+      box-shadow:
+        0 18px 60px rgba(0,0,0,.45),
+        0 0 0 1px rgba(255,255,255,.04) inset,
+        0 0 36px rgba(255,140,200,.25);
+      overflow:hidden;
+      position:relative;
+    }
+    .pass::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background: linear-gradient(120deg, transparent, rgba(255,255,255,.12), transparent);
+      transform: translateX(-30%);
+      animation: sheen 3.4s ease-in-out infinite;
+      pointer-events:none;
+      opacity:.9;
+    }
+    @keyframes sheen{
+      0%{ transform: translateX(-40%); opacity:.35; }
+      50%{ transform: translateX(30%); opacity:.55; }
+      100%{ transform: translateX(80%); opacity:.35; }
+    }
+
+    .passHead{
+      padding: 16px 16px 10px 16px;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:flex-start;
+    }
+    .passTitle{ font-weight:900; letter-spacing:.2px; font-size: 16px; }
+    .passSub{ margin-top:6px; font-size: 12px; color: rgba(255,255,255,.72); line-height: 1.35; }
+    .neonTag{
+      font-size:12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.12);
+      box-shadow: 0 0 24px rgba(255,140,200,.22);
+      white-space:nowrap;
+    }
+
+    .qrRow{
+      padding: 6px 16px 16px 16px;
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      flex-wrap:wrap;
+    }
+    .qrBox{
+      width: min(240px, 70vw);
+      aspect-ratio: 1 / 1;
+      border-radius: 18px;
+      background: rgba(0,0,0,.18);
+      border: 1px solid rgba(255,255,255,.16);
+      overflow:hidden;
+      display:grid;
+      place-items:center;
+      box-shadow:
+        0 12px 30px rgba(0,0,0,.28),
+        0 0 36px rgba(255,140,200,.18);
+      position:relative;
+    }
+    .qrBox img{
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display:block;
+      filter: saturate(1.05) contrast(1.05);
+    }
+    .qrBox.error{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      padding:16px;
+      text-align:center;
+    }
+    .qrBox.error::before{
+      content:"⚠️";
+      font-size:32px;
+    }
+    .qrBox.error::after{
+      content:"QR не загрузился";
+      font-size:12px;
+      color: rgba(255,255,255,.68);
+    }
+
+    .passText{ flex:1; min-width: 220px; }
+    .passText p{ margin: 0; color: rgba(255,255,255,.82); font-size: 13px; line-height: 1.45; }
+    .passBtns{ margin-top: 12px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+
+    /* Mini Map */
+    .miniMap{
+      margin-top: 12px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.18);
+      box-shadow:
+        0 12px 30px rgba(0,0,0,.28),
+        0 0 36px rgba(255,140,200,.18);
+      position: relative;
+    }
+    .miniMap iframe{
+      width: 100%;
+      height: 220px;
+      border: none;
+      display: block;
+    }
+    .miniMap.error{
+      height: 160px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 20px;
+      text-align: center;
+    }
+    .miniMap.error::before{
+      content: "📍";
+      font-size: 32px;
+    }
+    .mapLabel{
+      padding: 10px 16px;
+      font-size: 13px;
+      color: rgba(255,255,255,.78);
+      background: rgba(0,0,0,.20);
+      border-top: 1px solid rgba(255,255,255,.10);
+    }
+    .mapLabel strong{
+      color: rgba(255,255,255,.92);
+      font-weight: 800;
+    }
+
+    /* чтобы текст не упирался, когда face absolute */
+    .cardInnerSpacer{ height: 0px; }
+  </style>
+</head>
+
+<body>
+  <div class="lava" aria-hidden="true">
+    <div class="blob" style="left:10%; top:10%"></div>
+    <div class="blob" style="left:55%; top:0%"></div>
+    <div class="blob" style="left:70%; top:40%"></div>
+    <div class="blob" style="left:0%; top:55%"></div>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <div class="scene">
+      <div class="flip" id="flip">
+
+        <!-- FRONT -->
+        <div class="face front">
+          <div class="card" id="frontCard">
+            <div class="top">
+              <div class="badge"><span class="dot"></span><span id="title">Письмо</span></div>
+              <div class="status" id="status">открываю…</div>
+            </div>
+
+            <div class="paper">
+              <div class="letter" id="letter"></div>
+
+              <div class="panel" id="panel">
+                <div class="t" id="panelText"></div>
+                <div class="meta" id="panelMeta"></div>
+              </div>
+            </div>
+
+            <div class="actions">
+              <div class="row">
+                <span class="mini" id="toTag">кому: —</span>
+                <span class="mini" id="counter">квест: 0/4</span>
+              </div>
+
+              <div class="progress" aria-label="Прогресс">
+                <div class="bar" id="bar"></div>
+              </div>
+
+              <div class="small" id="hint">Сначала дочитай. Потом будет мини-квест на 4 пункта.</div>
+
+              <div class="tasks" id="tasks"></div>
+
+              <div class="row">
+                <a class="btn" id="giftBtn" href="#" target="_blank" rel="noopener" aria-disabled="true">🎁 Открыть подарок</a>
+                <button class="btn" id="againBtn" type="button" style="display:none">🔁 Пройти ещё раз</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BACK -->
+        <div class="face back">
+          <div class="card" id="backCard">
+            <div class="top">
+              <div class="badge"><span class="dot"></span><span>Цифровой пропуск</span></div>
+              <div class="status" id="passStatus">готово ✨</div>
+            </div>
+
+            <div class="pass">
+              <div class="passHead">
+                <div>
+                  <div class="passTitle" id="passTitle">Пропуск для Вари</div>
+                  <div class="passSub" id="passSub">
+                    Покажи QR или продиктуй данные.<br/>
+                    Телефон и код — по кнопке снизу.
+                  </div>
+                </div>
+                <div class="neonTag" id="passTag">VALID</div>
+              </div>
+
+              <div class="qrRow">
+                <div class="qrBox" id="qrBox">
+                  <img id="qrImg" alt="QR" src="" />
+                </div>
+
+                <div class="passText">
+                  <p id="passHint">
+                    Если QR не работает — продиктуй по телефону.
+                  </p>
+                  <div class="passBtns">
+                    <button class="btn" id="showCodeBtn" type="button">📞 Что диктовать?</button>
+                    <button class="btn" id="backBtn" type="button">↩ Вернуться</button>
+                  </div>
+
+                  <!-- Mini Map -->
+                  <div class="miniMap" id="miniMap">
+                    <iframe id="mapFrame" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    <div class="mapLabel">
+                      <strong>📍 Пункт выдачи:</strong> <span id="locationName">загружаю...</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  // ========= НАСТРОЙ =========
+  const GIFT_CODE = "157629130_60618_944542_1"; // <- полный код для QR
+  const PHONE = "+7 993 961 78 13"; // <- телефон для диктовки
+  const SHORT_CODE = "944542"; // <- короткий код из 6 цифр для диктовки
+  const PICKUP_LAT = 59.867784; // <- широта
+  const PICKUP_LNG = 30.397369; // <- долгота
+  const PICKUP_NAME = "Wildberries"; // <- название места выдачи
+  const GAN = ["фа", "шнеле", "пепе"];
+  // ===========================
+
+  // Error handling wrapper
+  function handleError(error, context = "Операция", silent = false) {
+    console.error(`[Error in ${context}]:`, error);
+    if (!silent) {
+      showToast(`Упс, что-то пошло не так 😅`, true);
+    }
+    return null;
+  }
+
+  // Safe parameter parsing
+  function getQueryParam(name, defaultValue = "") {
+    try {
+      const params = new URLSearchParams(location.search);
+      const value = params.get(name);
+      return value ? value.trim() : defaultValue;
+    } catch (error) {
+      handleError(error, "getQueryParam", true);
+      return defaultValue;
+    }
+  }
+
+  const to = getQueryParam("to", "Варя");
+
+  const flip = document.getElementById("flip");
+  const frontCard = document.getElementById("frontCard");
+  const backCard  = document.getElementById("backCard");
+
+  const status = document.getElementById("status");
+  const hint = document.getElementById("hint");
+  const letterEl = document.getElementById("letter");
+  const tasksEl = document.getElementById("tasks");
+  const panel = document.getElementById("panel");
+  const panelText = document.getElementById("panelText");
+  const panelMeta = document.getElementById("panelMeta");
+  const giftBtn = document.getElementById("giftBtn");
+  const againBtn = document.getElementById("againBtn");
+  const bar = document.getElementById("bar");
+  const counter = document.getElementById("counter");
+  const toast = document.getElementById("toast");
+
+  const passTitle = document.getElementById("passTitle");
+  const qrImg = document.getElementById("qrImg");
+  const qrBox = document.getElementById("qrBox");
+  const backBtn = document.getElementById("backBtn");
+  const showCodeBtn = document.getElementById("showCodeBtn");
+  const miniMap = document.getElementById("miniMap");
+  const mapFrame = document.getElementById("mapFrame");
+  const locationName = document.getElementById("locationName");
+
+  document.getElementById("toTag").textContent = `кому: ${to}`;
+  document.getElementById("title").textContent = `Валентинка для ${to}`;
+  passTitle.textContent = `Пропуск для ${to}`;
+
+  function pickGan(){ return GAN[Math.floor(Math.random()*GAN.length)]; }
+  
+  function showToast(text, isError = false){
+    try {
+      toast.textContent = text;
+      toast.classList.toggle("error", isError);
+      toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(()=>toast.classList.remove("show"), isError ? 2200 : 1400);
+    } catch (error) {
+      handleError(error, "showToast", true);
+    }
+  }
+
+  function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+  // ====== QR generation with error handling ======
+  function buildQrUrl(dataUrl){
+    try {
+      if (!dataUrl || typeof dataUrl !== 'string') {
+        throw new Error("Invalid QR data URL");
+      }
+      const size = 520;
+      const margin = 10;
+      return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=${margin}&data=${encodeURIComponent(dataUrl)}`;
+    } catch (error) {
+      handleError(error, "buildQrUrl");
+      return "";
+    }
+  }
+
+  function preparePass(){
+    try {
+      // Generate QR with error handling
+      const qrUrl = buildQrUrl(GIFT_CODE);
+      if (qrUrl) {
+        qrImg.src = qrUrl;
+        
+        // QR load error handler
+        qrImg.onerror = () => {
+          try {
+            console.error("QR код не загрузился");
+            qrBox.classList.add("error");
+            qrImg.style.display = "none";
+            document.getElementById("passHint").textContent =
+              `QR не загрузился. Жми кнопку «Что диктовать?» — там телефон и код.`;
+          } catch (error) {
+            handleError(error, "qrImg.onerror", true);
+          }
+        };
+
+        // QR load success
+        qrImg.onload = () => {
+          console.log("QR код загружен успешно");
+        };
+      }
+
+      // Prepare map
+      prepareMap();
+    } catch (error) {
+      handleError(error, "preparePass");
+    }
+  }
+
+  // ====== Map with error handling ======
+  function prepareMap() {
+    try {
+      // Validate coordinates
+      if (typeof PICKUP_LAT !== 'number' || typeof PICKUP_LNG !== 'number' ||
+          PICKUP_LAT < -90 || PICKUP_LAT > 90 ||
+          PICKUP_LNG < -180 || PICKUP_LNG > 180) {
+        throw new Error("Некорректные координаты");
+      }
+
+      // Set location name
+      locationName.textContent = PICKUP_NAME || "загружаю...";
+
+      // Build Google Maps embed URL
+      const zoom = 15;
+      const mapUrl = `https://www.google.com/maps/embed/v1/place?key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8&q=${PICKUP_LAT},${PICKUP_LNG}&zoom=${zoom}&maptype=roadmap`;
+      
+      mapFrame.src = mapUrl;
+
+      // Map load error handler
+      mapFrame.onerror = () => {
+        console.error("Карта не загрузилась");
+        showMapError();
+      };
+
+      // Fallback if iframe doesn't load after timeout
+      const mapTimeout = setTimeout(() => {
+        if (!mapFrame.src || mapFrame.src === "about:blank") {
+          showMapError();
+        }
+      }, 5000);
+
+      mapFrame.onload = () => {
+        clearTimeout(mapTimeout);
+        console.log("Карта загружена успешно");
+      };
+
+    } catch (error) {
+      handleError(error, "prepareMap");
+      showMapError();
+    }
+  }
+
+  function showMapError() {
+    try {
+      miniMap.classList.add("error");
+      mapFrame.style.display = "none";
+      miniMap.innerHTML = `
+        <div style="padding:20px; text-align:center">
+          <div style="font-size:32px; margin-bottom:8px">📍</div>
+          <div style="font-size:13px; color: rgba(255,255,255,.78)">
+            Карта не загрузилась.<br/>
+            <strong>${PICKUP_NAME || "Координаты"}</strong><br/>
+            ${PICKUP_LAT.toFixed(4)}, ${PICKUP_LNG.toFixed(4)}
+          </div>
+          <a href="https://www.google.com/maps?q=${PICKUP_LAT},${PICKUP_LNG}" 
+             target="_blank" rel="noopener"
+             class="btn" style="margin-top:12px; font-size:12px; padding:8px 12px">
+            🗺️ Открыть в картах
+          </a>
+        </div>
+      `;
+    } catch (error) {
+      handleError(error, "showMapError", true);
+    }
+  }
+
+  // ===== Letter =====
+  const LETTER = (name) => {
+    try {
+      return [
+        `${name}, привет.`,
+        ``,
+        `Я хотел сделать это без пафоса.`,
+        `Просто маленькая штука, чтобы ты улыбнулась.`,
+        ``,
+        `У меня есть подозрение, что ты умеешь смеяться так,`,
+        `что иногда это переходит в… хрюк. И это почему-то очень смешно.`,
+        ``,
+        `Короче, снизу 4 задания.`,
+        `Сделаешь — откроется подарок.`,
+        `Не сделаешь — тоже откроется, но я буду внутренне ворчать 🙂`
+      ];
+    } catch (error) {
+      handleError(error, "LETTER");
+      return [`Привет, ${name}!`, ``, `Что-то пошло не так, но подарок всё равно твой 💝`];
+    }
+  };
+
+  // Build paragraphs with error handling
+  function buildLetterBlocks(name) {
+    try {
+      const lines = LETTER(name);
+      const blocks = [];
+      let current = [];
+      
+      for(const line of lines){
+        if(line.trim()===""){ 
+          if(current.length){ 
+            blocks.push(current.join("\n")); 
+            current=[]; 
+          } 
+        } else {
+          current.push(line);
+        }
+      }
+      if(current.length) blocks.push(current.join("\n"));
+      
+      return blocks;
+    } catch (error) {
+      handleError(error, "buildLetterBlocks");
+      return ["Письмо загружается..."];
+    }
+  }
+
+  const blocks = buildLetterBlocks(to);
+
+  function makeBlock(text){
+    const d = document.createElement("div");
+    d.className = "fade";
+    d.textContent = text;
+    return d;
+  }
+
+  async function revealLetter(){
+    try {
+      status.textContent = "читаю…";
+      
+      for(let i=0;i<blocks.length;i++){
+        if(i!==0){
+          const div = document.createElement("div");
+          div.className = "divider fade";
+          letterEl.appendChild(div);
+          requestAnimationFrame(()=>div.classList.add("show"));
+        }
+        const node = makeBlock(blocks[i]);
+        letterEl.appendChild(node);
+        await wait(140);
+        requestAnimationFrame(()=>node.classList.add("show"));
+        await wait(850 + Math.random()*420);
+        syncFlipHeight();
+      }
+      
+      status.textContent = "квест активен";
+      hint.textContent = "Ок. Жми задания снизу. Они короткие и без подвоха.";
+      startQuest();
+      syncFlipHeight();
+    } catch (error) {
+      handleError(error, "revealLetter");
+      status.textContent = "ошибка загрузки";
+      letterEl.innerHTML = "<p>Что-то пошло не так при загрузке письма 😅</p>";
+    }
+  }
+
+  // Quest with error handling
+  let done = {a:false,b:false,c:false,d:false};
+
+  const TASKS = (name) => ([
+    {
+      id:"a",
+      icon:"🐷",
+      label:"хрюк",
+      kind:"tap",
+      text:`Задание 1.\nНажми — и я официально зафиксирую, что "хрюк" = допустимый смех.\n\n✅ Зафиксировано.\n(я не осуждаю. я завидую.)`
+    },
+    {
+      id:"b",
+      icon:"💅",
+      label:"маникюр",
+      kind:"choice",
+      prompt:`Задание 2.\nНаучный вопрос: что улучшает маникюр?`,
+      choices:[
+        "практика и терпение",
+        "Баристер (очевидно)",
+        "лучшая подружка"
+      ],
+      answerIndex: 1,
+      resultOk:`✅ Принято. Баристер — официально бафф.\n(и да, это звучит максимально логично.)`,
+      resultAlt:`✅ Засчитаю.\nНо правильный ответ — Баристер.`
+    },
+    {
+      id:"c",
+      icon:"🏋️",
+      label:"больничный-мув",
+      kind:"slider",
+      text:`Задание 3.\nНа больничном чаще лучше:`,
+      left:"зал",
+      right:"учёба",
+      result:`✅ Я всё понял.\n(уважаю.)`
+    },
+    {
+      id:"d",
+      icon:"😈",
+      label:"подкол-сейф",
+      kind:"tap",
+      text:`Задание 4.\nНажми, чтобы открыть безопасный подкол.\n\n✅ Подкол активирован:\n"Сашу можно подкалывать аккуратно.\nНо только любя."\n\nP.S. Максим в этой истории появляется… без комментариев`
+    }
+  ]);
+
+  function updateProgress(){
+    try {
+      const total = 4;
+      const got = Object.values(done).filter(Boolean).length;
+      counter.textContent = `квест: ${got}/${total}`;
+      bar.style.width = `${Math.round((got/total)*100)}%`;
+      if(got === total) unlockGift();
+    } catch (error) {
+      handleError(error, "updateProgress", true);
+    }
+  }
+
+  function openPanel(text, meta=""){
+    try {
+      panel.style.display = "block";
+      panelText.textContent = text;
+      panelMeta.textContent = meta;
+      panel.scrollIntoView({behavior:"smooth", block:"nearest"});
+      syncFlipHeight();
+    } catch (error) {
+      handleError(error, "openPanel", true);
+    }
+  }
+
+  function startQuest(){
+    try {
+      const tasks = TASKS(to);
+      tasksEl.style.display = "flex";
+      tasksEl.innerHTML = "";
+
+      tasks.forEach((t) => {
+        const chip = document.createElement("div");
+        chip.className = "chip";
+        chip.dataset.id = t.id;
+        chip.innerHTML = `<span class="k">${t.icon}</span><span>${t.label}</span>`;
+        chip.addEventListener("click", () => onTask(chip, t));
+        tasksEl.appendChild(chip);
+      });
+
+      updateProgress();
+      syncFlipHeight();
+    } catch (error) {
+      handleError(error, "startQuest");
+    }
+  }
+
+  function onTask(el, task){
+    try {
+      if(el.classList.contains("done")){ 
+        showToast("уже сделано 🙂"); 
+        return; 
+      }
+
+      if(task.kind === "tap"){
+        el.classList.add("done");
+        done[task.id] = true;
+        openPanel(task.text, `реакция: ${pickGan()}`);
+        showToast(pickGan());
+        updateProgress();
+        return;
+      }
+
+      if(task.kind === "choice"){
+        panel.style.display = "block";
+        panelText.innerHTML = `
+          <div style="white-space:pre-wrap">${escapeHtml(task.prompt)}\n</div>
+          <div style="margin-top:10px; display:flex; flex-direction:column; gap:10px">
+            ${task.choices.map((x,i)=>`<button class="btn" data-choice="${i}" type="button" style="justify-content:center">${escapeHtml(x)}</button>`).join("")}
+          </div>
+        `;
+        panelMeta.textContent = "выбери вариант";
+        panel.scrollIntoView({behavior:"smooth", block:"nearest"});
+        syncFlipHeight();
+
+        panelText.querySelectorAll("button[data-choice]").forEach(btn=>{
+          btn.addEventListener("click", ()=>{
+            const i = Number(btn.getAttribute("data-choice"));
+            el.classList.add("done");
+            done[task.id] = true;
+
+            const ok = (i === task.answerIndex);
+            openPanel(ok ? task.resultOk : task.resultAlt, `реакция: ${ok ? "фа" : pickGan()}`);
+            showToast(ok ? "фа" : pickGan());
+            updateProgress();
+          }, { once:true });
+        });
+        return;
+      }
+
+      if(task.kind === "slider"){
+        panel.style.display = "block";
+        panelText.innerHTML = `
+          <div style="white-space:pre-wrap">${escapeHtml(task.text)}\n</div>
+          <div style="margin-top:12px; display:flex; flex-direction:column; gap:10px">
+            <input id="sld" type="range" min="0" max="100" value="20" style="width:100%" />
+            <div style="display:flex; justify-content:space-between; font-size:13px; color: rgba(255,255,255,.78)">
+              <span>${escapeHtml(task.left)}</span>
+              <span>${escapeHtml(task.right)}</span>
+            </div>
+            <button class="btn" id="sldBtn" type="button" style="justify-content:center">Зафиксировать</button>
+          </div>
+        `;
+        panelMeta.textContent = "сдвинь и нажми кнопку";
+        panel.scrollIntoView({behavior:"smooth", block:"nearest"});
+        syncFlipHeight();
+
+        document.getElementById("sldBtn").addEventListener("click", ()=>{
+          const v = Number(document.getElementById("sld").value);
+          const pick = (v < 50) ? task.left : task.right;
+
+          el.classList.add("done");
+          done[task.id] = true;
+
+          const extra = (pick === "зал") ? "шнеле." : "ну ладно 🙂";
+          openPanel(`${task.result}\n(${pick})`, `реакция: ${extra}`);
+          showToast(extra);
+          updateProgress();
+        }, { once:true });
+        return;
+      }
+    } catch (error) {
+      handleError(error, "onTask");
+    }
+  }
+
+  function unlockGift(){
+    try {
+      status.textContent = "доступ открыт ✅";
+      hint.textContent = "Ок, квест пройден. Можно открывать подарок.";
+      giftBtn.setAttribute("aria-disabled","false");
+      giftBtn.style.opacity = "1";
+      againBtn.style.display = "inline-flex";
+      showToast("пепе. готово.");
+      preparePass();
+      syncFlipHeight();
+    } catch (error) {
+      handleError(error, "unlockGift");
+    }
+  }
+
+  // Flip: click => flip (no navigation)
+  giftBtn.addEventListener("click", (e)=>{
+    try {
+      if(giftBtn.getAttribute("aria-disabled")==="true"){
+        e.preventDefault();
+        showToast("сначала квест 🙂");
+        return;
+      }
+      e.preventDefault();
+      flip.classList.add("flipped");
+      setTimeout(syncFlipHeight, 50);
+    } catch (error) {
+      handleError(error, "giftBtn click");
+    }
+  });
+
+  // Show code button - now shows dictation instructions
+  showCodeBtn.addEventListener("click", ()=>{
+    try {
+      const message = `Телефон: ${PHONE}\nКод: ${SHORT_CODE}`;
+      showToast(message);
+      
+      // Copy phone to clipboard if available
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(PHONE).then(()=>{
+          setTimeout(() => {
+            showToast(`Телефон скопирован! Код: ${SHORT_CODE}`);
+          }, 1500);
+        }).catch(()=>{
+          showToast(message);
+        });
+      }
+    } catch (error) {
+      handleError(error, "showCodeBtn click", true);
+      showToast(`Телефон: ${PHONE}\nКод: ${SHORT_CODE}`);
+    }
+  });
+
+  backBtn.addEventListener("click", ()=>{
+    try {
+      flip.classList.remove("flipped");
+      setTimeout(syncFlipHeight, 50);
+    } catch (error) {
+      handleError(error, "backBtn click", true);
+    }
+  });
+
+  againBtn.addEventListener("click", ()=> location.reload());
+
+  function escapeHtml(s){
+    try {
+      return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+    } catch (error) {
+      handleError(error, "escapeHtml", true);
+      return String(s);
+    }
+  }
+
+  // ====== Height sync with error handling ======
+  function syncFlipHeight(){
+    try {
+      const h1 = frontCard.offsetHeight || 0;
+      const h2 = backCard.offsetHeight || 0;
+      const h = Math.max(h1, h2);
+      if(h > 0) flip.style.height = h + "px";
+    } catch (error) {
+      handleError(error, "syncFlipHeight", true);
+    }
+  }
+
+  // Observer setup with error handling
+  try {
+    const ro = new ResizeObserver(()=>syncFlipHeight());
+    ro.observe(frontCard);
+    ro.observe(backCard);
+    window.addEventListener("resize", syncFlipHeight);
+  } catch (error) {
+    handleError(error, "ResizeObserver setup", true);
+    // Fallback to periodic height sync
+    setInterval(syncFlipHeight, 500);
+  }
+
+  // Initialize with error handling
+  try {
+    setTimeout(() => {
+      syncFlipHeight();
+      revealLetter();
+    }, 200);
+  } catch (error) {
+    handleError(error, "initialization");
+    status.textContent = "ошибка загрузки";
+    showToast("Что-то пошло не так при загрузке 😅", true);
+  }
+
+  // Global error handler
+  window.addEventListener('error', (e) => {
+    console.error('Глобальная ошибка:', e.error);
+    handleError(e.error, 'window', true);
+  });
+
+  window.addEventListener('unhandledrejection', (e) => {
+    console.error('Необработанный Promise:', e.reason);
+    handleError(e.reason, 'promise', true);
+  });
+</script>
+</body>
+</html>
